@@ -101,11 +101,26 @@ Using the model for deserialising with Avro
 ------------
 
 When the models are auto-generated the schema is embedded within the model.
+Raw Avro data does not include its writer schema. To read data written with an
+older schema, provide the writer schema used for each message. The standard
+Kafka `deserialize` method assumes the writer and reader schemas are the same.
+For schema evolution, callers can use the schema-aware overload:
 
 ``` Java
-public [Avro model] deserialize(Message message, Schema schema) throws IOException {
-    DatumReader<[Avro model]> reader = new SpecificDatumReader<>();
-    reader.setSchema(schema);
+AvroDeserializer<transaction_closed> deserializer = new AvroDeserializer<>(transaction_closed.class);
+transaction_closed event = deserializer.deserialize(topic, messageBytes, writerSchema);
+```
+
+The caller must obtain and select the correct writer schema for each message.
+Raw Avro bytes do not identify their schema; a fixed old writer schema must not
+be used for newer messages. Kafka's standard deserializer interface does not
+select a writer schema automatically.
+
+Alternatively, use Avro directly with both schemas:
+
+``` Java
+public [Avro model] deserialize(Message message, Schema writerSchema, Schema readerSchema) throws IOException {
+    DatumReader<[Avro model]> reader = new SpecificDatumReader<>(writerSchema, readerSchema);
 
     try(ByteArrayInputStream in = new ByteArrayInputStream(message.getValue())) {
     Decoder decoder = DecoderFactory.get().binaryDecoder(in, null);

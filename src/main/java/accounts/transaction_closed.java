@@ -14,10 +14,10 @@ import org.apache.avro.message.SchemaStore;
 
 @org.apache.avro.specific.AvroGenerated
 public class transaction_closed extends org.apache.avro.specific.SpecificRecordBase implements org.apache.avro.specific.SpecificRecord {
-  private static final long serialVersionUID = -8641696874307477822L;
+  private static final long serialVersionUID = 329450512655947941L;
 
 
-  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"transaction_closed\",\"namespace\":\"accounts\",\"fields\":[{\"name\":\"attempt\",\"type\":\"int\"},{\"name\":\"transaction_url\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"}}]}");
+  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"transaction_closed\",\"namespace\":\"accounts\",\"fields\":[{\"name\":\"attempt\",\"type\":\"int\"},{\"name\":\"transaction_url\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"}},{\"name\":\"submission_policy\",\"type\":[\"null\",{\"type\":\"record\",\"name\":\"submission_policy\",\"fields\":[{\"name\":\"data\",\"type\":[\"null\",{\"type\":\"string\",\"avro.java.string\":\"String\"}],\"default\":null}]}],\"default\":null}]}");
   public static org.apache.avro.Schema getClassSchema() { return SCHEMA$; }
 
   private static final SpecificData MODEL$ = new SpecificData();
@@ -75,6 +75,7 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
 
   private int attempt;
   private java.lang.String transaction_url;
+  private accounts.submission_policy submission_policy;
 
   /**
    * Default constructor.  Note that this does not initialize fields
@@ -87,10 +88,12 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
    * All-args constructor.
    * @param attempt The new value for attempt
    * @param transaction_url The new value for transaction_url
+   * @param submission_policy The new value for submission_policy
    */
-  public transaction_closed(java.lang.Integer attempt, java.lang.String transaction_url) {
+  public transaction_closed(java.lang.Integer attempt, java.lang.String transaction_url, accounts.submission_policy submission_policy) {
     this.attempt = attempt;
     this.transaction_url = transaction_url;
+    this.submission_policy = submission_policy;
   }
 
   @Override
@@ -105,6 +108,7 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
     switch (field$) {
     case 0: return attempt;
     case 1: return transaction_url;
+    case 2: return submission_policy;
     default: throw new IndexOutOfBoundsException("Invalid index: " + field$);
     }
   }
@@ -116,6 +120,7 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
     switch (field$) {
     case 0: attempt = (java.lang.Integer)value$; break;
     case 1: transaction_url = value$ != null ? value$.toString() : null; break;
+    case 2: submission_policy = (accounts.submission_policy)value$; break;
     default: throw new IndexOutOfBoundsException("Invalid index: " + field$);
     }
   }
@@ -152,6 +157,23 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
    */
   public void setTransactionUrl(java.lang.String value) {
     this.transaction_url = value;
+  }
+
+  /**
+   * Gets the value of the 'submission_policy' field.
+   * @return The value of the 'submission_policy' field.
+   */
+  public accounts.submission_policy getSubmissionPolicy() {
+    return submission_policy;
+  }
+
+
+  /**
+   * Sets the value of the 'submission_policy' field.
+   * @param value the value to set.
+   */
+  public void setSubmissionPolicy(accounts.submission_policy value) {
+    this.submission_policy = value;
   }
 
   /**
@@ -197,6 +219,8 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
 
     private int attempt;
     private java.lang.String transaction_url;
+    private accounts.submission_policy submission_policy;
+    private accounts.submission_policy.Builder submission_policyBuilder;
 
     /** Creates a new Builder */
     private Builder() {
@@ -217,6 +241,13 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
         this.transaction_url = data().deepCopy(fields()[1].schema(), other.transaction_url);
         fieldSetFlags()[1] = other.fieldSetFlags()[1];
       }
+      if (isValidValue(fields()[2], other.submission_policy)) {
+        this.submission_policy = data().deepCopy(fields()[2].schema(), other.submission_policy);
+        fieldSetFlags()[2] = other.fieldSetFlags()[2];
+      }
+      if (other.hasSubmissionPolicyBuilder()) {
+        this.submission_policyBuilder = accounts.submission_policy.newBuilder(other.getSubmissionPolicyBuilder());
+      }
     }
 
     /**
@@ -233,6 +264,11 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
         this.transaction_url = data().deepCopy(fields()[1].schema(), other.transaction_url);
         fieldSetFlags()[1] = true;
       }
+      if (isValidValue(fields()[2], other.submission_policy)) {
+        this.submission_policy = data().deepCopy(fields()[2].schema(), other.submission_policy);
+        fieldSetFlags()[2] = true;
+      }
+      this.submission_policyBuilder = null;
     }
 
     /**
@@ -314,6 +350,82 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
       return this;
     }
 
+    /**
+      * Gets the value of the 'submission_policy' field.
+      * @return The value.
+      */
+    public accounts.submission_policy getSubmissionPolicy() {
+      return submission_policy;
+    }
+
+
+    /**
+      * Sets the value of the 'submission_policy' field.
+      * @param value The value of 'submission_policy'.
+      * @return This builder.
+      */
+    public accounts.transaction_closed.Builder setSubmissionPolicy(accounts.submission_policy value) {
+      validate(fields()[2], value);
+      this.submission_policyBuilder = null;
+      this.submission_policy = value;
+      fieldSetFlags()[2] = true;
+      return this;
+    }
+
+    /**
+      * Checks whether the 'submission_policy' field has been set.
+      * @return True if the 'submission_policy' field has been set, false otherwise.
+      */
+    public boolean hasSubmissionPolicy() {
+      return fieldSetFlags()[2];
+    }
+
+    /**
+     * Gets the Builder instance for the 'submission_policy' field and creates one if it doesn't exist yet.
+     * @return This builder.
+     */
+    public accounts.submission_policy.Builder getSubmissionPolicyBuilder() {
+      if (submission_policyBuilder == null) {
+        if (hasSubmissionPolicy()) {
+          setSubmissionPolicyBuilder(accounts.submission_policy.newBuilder(submission_policy));
+        } else {
+          setSubmissionPolicyBuilder(accounts.submission_policy.newBuilder());
+        }
+      }
+      return submission_policyBuilder;
+    }
+
+    /**
+     * Sets the Builder instance for the 'submission_policy' field
+     * @param value The builder instance that must be set.
+     * @return This builder.
+     */
+
+    public accounts.transaction_closed.Builder setSubmissionPolicyBuilder(accounts.submission_policy.Builder value) {
+      clearSubmissionPolicy();
+      submission_policyBuilder = value;
+      return this;
+    }
+
+    /**
+     * Checks whether the 'submission_policy' field has an active Builder instance
+     * @return True if the 'submission_policy' field has an active Builder instance
+     */
+    public boolean hasSubmissionPolicyBuilder() {
+      return submission_policyBuilder != null;
+    }
+
+    /**
+      * Clears the value of the 'submission_policy' field.
+      * @return This builder.
+      */
+    public accounts.transaction_closed.Builder clearSubmissionPolicy() {
+      submission_policy = null;
+      submission_policyBuilder = null;
+      fieldSetFlags()[2] = false;
+      return this;
+    }
+
     @Override
     @SuppressWarnings("unchecked")
     public transaction_closed build() {
@@ -321,6 +433,16 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
         transaction_closed record = new transaction_closed();
         record.attempt = fieldSetFlags()[0] ? this.attempt : (java.lang.Integer) defaultValue(fields()[0]);
         record.transaction_url = fieldSetFlags()[1] ? this.transaction_url : (java.lang.String) defaultValue(fields()[1]);
+        if (submission_policyBuilder != null) {
+          try {
+            record.submission_policy = this.submission_policyBuilder.build();
+          } catch (org.apache.avro.AvroMissingFieldException e) {
+            e.addParentField(record.getSchema().getField("submission_policy"));
+            throw e;
+          }
+        } else {
+          record.submission_policy = fieldSetFlags()[2] ? this.submission_policy : (accounts.submission_policy) defaultValue(fields()[2]);
+        }
         return record;
       } catch (org.apache.avro.AvroMissingFieldException e) {
         throw e;
@@ -357,6 +479,14 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
 
     out.writeString(this.transaction_url);
 
+    if (this.submission_policy == null) {
+      out.writeIndex(0);
+      out.writeNull();
+    } else {
+      out.writeIndex(1);
+      this.submission_policy.customEncode(out);
+    }
+
   }
 
   @Override public void customDecode(org.apache.avro.io.ResolvingDecoder in)
@@ -368,8 +498,18 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
 
       this.transaction_url = in.readString();
 
+      if (in.readIndex() != 1) {
+        in.readNull();
+        this.submission_policy = null;
+      } else {
+        if (this.submission_policy == null) {
+          this.submission_policy = new accounts.submission_policy();
+        }
+        this.submission_policy.customDecode(in);
+      }
+
     } else {
-      for (int i = 0; i < 2; i++) {
+      for (int i = 0; i < 3; i++) {
         switch (fieldOrder[i].pos()) {
         case 0:
           this.attempt = in.readInt();
@@ -377,6 +517,18 @@ public class transaction_closed extends org.apache.avro.specific.SpecificRecordB
 
         case 1:
           this.transaction_url = in.readString();
+          break;
+
+        case 2:
+          if (in.readIndex() != 1) {
+            in.readNull();
+            this.submission_policy = null;
+          } else {
+            if (this.submission_policy == null) {
+              this.submission_policy = new accounts.submission_policy();
+            }
+            this.submission_policy.customDecode(in);
+          }
           break;
 
         default:
