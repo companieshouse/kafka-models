@@ -25,4 +25,12 @@ public class AvroDeserializerTest {
 
         assertEquals(expected, actual);
     }
+
+    @Test
+    void avroRecordDeserializesWithWriterSchema() {
+        byte[] bytes = {32, 123, 34, 107, 101, 121, 34, 58, 32, 34, 118, 97, 108, 117, 101, 34, 125};
+        TestRecord actual = avroDeserializer.deserialize(null, bytes, TestRecord.SCHEMA$);
+
+        assertEquals(new TestRecord("{\"key\": \"value\"}"), actual);
+    }
 }

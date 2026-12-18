@@ -14,10 +14,10 @@ import org.apache.avro.message.SchemaStore;
 
 @org.apache.avro.specific.AvroGenerated
 public class transaction_closed extends org.apache.avro.specific.SpecificRecordBase implements org.apache.avro.specific.SpecificRecord {
-  private static final long serialVersionUID = -5472075239194003942L;
+  private static final long serialVersionUID = 329450512655947941L;
 
 
-  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"transaction_closed\",\"namespace\":\"accounts\",\"fields\":[{\"name\":\"attempt\",\"type\":\"int\"},{\"name\":\"transaction_url\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"}},{\"name\":\"submission_policy\",\"type\":[\"null\",{\"type\":\"record\",\"name\":\"submission_policy\",\"fields\":[{\"name\":\"data\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"}}]}],\"default\":null}]}");
+  public static final org.apache.avro.Schema SCHEMA$ = new org.apache.avro.Schema.Parser().parse("{\"type\":\"record\",\"name\":\"transaction_closed\",\"namespace\":\"accounts\",\"fields\":[{\"name\":\"attempt\",\"type\":\"int\"},{\"name\":\"transaction_url\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"}},{\"name\":\"submission_policy\",\"type\":[\"null\",{\"type\":\"record\",\"name\":\"submission_policy\",\"fields\":[{\"name\":\"data\",\"type\":[\"null\",{\"type\":\"string\",\"avro.java.string\":\"String\"}],\"default\":null}]}],\"default\":null}]}");
   public static org.apache.avro.Schema getClassSchema() { return SCHEMA$; }
 
   private static final SpecificData MODEL$ = new SpecificData();

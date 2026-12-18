@@ -1,25 +1,23 @@
 package accounts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import consumer.deserialization.AvroDeserializer;
+import consumer.exception.NonRetryableErrorException;
 import consumer.serialization.AvroSerializer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
-import org.apache.avro.AvroMissingFieldException;
 import org.apache.avro.Schema;
 import org.apache.avro.SchemaCompatibility;
 import org.apache.avro.generic.GenericData;
 import org.apache.avro.generic.GenericDatumWriter;
 import org.apache.avro.generic.GenericRecord;
 import org.apache.avro.io.BinaryEncoder;
-import org.apache.avro.io.DecoderFactory;
 import org.apache.avro.io.EncoderFactory;
-import org.apache.avro.specific.SpecificDatumReader;
 import org.junit.jupiter.api.Test;
 
 class TransactionClosedTest {
@@ -47,8 +45,11 @@ class TransactionClosedTest {
         assertEquals(Schema.Type.RECORD, policySchema.getType());
         assertEquals(List.of("data"), policySchema.getFields().stream().map(Schema.Field::name).toList());
         Schema.Field dataField = policySchema.getField("data");
-        assertEquals(Schema.Type.STRING, dataField.schema().getType());
-        assertFalse(dataField.hasDefaultValue());
+        assertEquals(Schema.Type.UNION, dataField.schema().getType());
+        assertEquals(2, dataField.schema().getTypes().size());
+        assertEquals(Schema.Type.NULL, dataField.schema().getTypes().get(0).getType());
+        assertEquals(Schema.Type.STRING, dataField.schema().getTypes().get(1).getType());
+        assertNull(GenericData.get().getDefaultValue(dataField));
         assertEquals(SchemaCompatibility.SchemaCompatibilityType.COMPATIBLE,
                 SchemaCompatibility.checkReaderWriterCompatibility(schema, OLD_SCHEMA).getType());
     }
@@ -69,6 +70,12 @@ class TransactionClosedTest {
         assertEquals(3, actual.getAttempt());
         assertEquals(TRANSACTION_URL, actual.getTransactionUrl());
         assertEquals(json, actual.getSubmissionPolicy().getData());
+
+        transaction_closed resolved = new AvroDeserializer<>(transaction_closed.class)
+                .deserialize(null, bytes, transaction_closed.getClassSchema());
+        assertEquals(3, resolved.getAttempt());
+        assertEquals(TRANSACTION_URL, resolved.getTransactionUrl());
+        assertEquals(json, resolved.getSubmissionPolicy().getData());
     }
 
     @Test
@@ -87,8 +94,20 @@ class TransactionClosedTest {
     }
 
     @Test
-    void policyRequiresData() {
-        assertThrows(AvroMissingFieldException.class, () -> submission_policy.newBuilder().build());
+    void roundTripsPolicyWithNullData() {
+        transaction_closed event = transaction_closed.newBuilder()
+                .setAttempt(2)
+                .setTransactionUrl(TRANSACTION_URL)
+                .setSubmissionPolicy(submission_policy.newBuilder().build())
+                .build();
+
+        byte[] bytes = new AvroSerializer().serialize(null, event);
+        transaction_closed actual = new AvroDeserializer<>(transaction_closed.class)
+                .deserialize(null, bytes, transaction_closed.getClassSchema());
+
+        assertEquals(2, actual.getAttempt());
+        assertEquals(TRANSACTION_URL, actual.getTransactionUrl());
+        assertNull(actual.getSubmissionPolicy().getData());
     }
 
     @Test
@@ -101,12 +120,30 @@ class TransactionClosedTest {
         new GenericDatumWriter<GenericRecord>(OLD_SCHEMA).write(oldEvent, encoder);
         encoder.flush();
 
-        SpecificDatumReader<transaction_closed> reader =
-                new SpecificDatumReader<>(OLD_SCHEMA, transaction_closed.getClassSchema());
-        transaction_closed actual = reader.read(null, DecoderFactory.get().binaryDecoder(output.toByteArray(), null));
+        transaction_closed actual = new AvroDeserializer<>(transaction_closed.class)
+                .deserialize(null, output.toByteArray(), OLD_SCHEMA);
 
         assertEquals(1, actual.getAttempt());
         assertEquals(TRANSACTION_URL, actual.getTransactionUrl());
         assertNull(actual.getSubmissionPolicy());
+    }
+
+    @Test
+    void rejectsTruncatedEventWhenWriterSchemaIsProvided() {
+        transaction_closed event = transaction_closed.newBuilder()
+                .setAttempt(2)
+                .setTransactionUrl(TRANSACTION_URL)
+                .build();
+        byte[] bytes = new AvroSerializer().serialize(null, event);
+        byte[] truncated = Arrays.copyOf(bytes, bytes.length - 1);
+
+        assertThrows(NonRetryableErrorException.class, () -> new AvroDeserializer<>(transaction_closed.class)
+                .deserialize(null, truncated, transaction_closed.getClassSchema()));
+    }
+
+    @Test
+    void rejectsMissingWriterSchema() {
+        assertThrows(NullPointerException.class, () -> new AvroDeserializer<>(transaction_closed.class)
+                .deserialize(null, new byte[0], null));
     }
 }
