@@ -101,11 +101,15 @@ Using the model for deserialising with Avro
 ------------
 
 When the models are auto-generated the schema is embedded within the model.
+Raw Avro data does not include its writer schema. To read data written with an
+older schema, provide that writer schema as well as the current model's reader
+schema to Avro. The `consumer.deserialization.AvroDeserializer` assumes the
+writer and reader schemas are the same and cannot resolve older records on its
+own.
 
 ``` Java
-public [Avro model] deserialize(Message message, Schema schema) throws IOException {
-    DatumReader<[Avro model]> reader = new SpecificDatumReader<>();
-    reader.setSchema(schema);
+public [Avro model] deserialize(Message message, Schema writerSchema, Schema readerSchema) throws IOException {
+    DatumReader<[Avro model]> reader = new SpecificDatumReader<>(writerSchema, readerSchema);
 
     try(ByteArrayInputStream in = new ByteArrayInputStream(message.getValue())) {
     Decoder decoder = DecoderFactory.get().binaryDecoder(in, null);
